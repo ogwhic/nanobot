@@ -274,7 +274,7 @@ class TestBuildSystemPrompt:
 
     def test_missing_soul_falls_back_to_bundled_persona(self, tmp_path):
         prompt = _builder(_subdir(tmp_path, "no-soul")).build_system_prompt()
-        assert "I am nanobot" in prompt.split("\n\n---\n\n")[0]
+        assert "You are nanobot" in prompt.split("\n\n---\n\n")[0]
         assert prompt.startswith("# Soul")
 
     def test_blank_soul_falls_back_to_bundled_persona(self, tmp_path):
