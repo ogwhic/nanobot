@@ -6,7 +6,7 @@ Read relevant existing notes before editing. Keep each fact in one place. Ask: *
 
 | Where | What belongs there |
 | --- | --- |
-| `SOUL.md` | Standing rules for how the agent should behave across tasks. |
+| `SOUL.md` | Persona of the agent: who it is and how it speaks, stable across tasks. |
 | `USER.md` | Established facts about the user and standing preferences, including communication style. |
 | `memory/MEMORY.md` | Stable facts needed across tasks that belong in neither profile file, plus a short Wiki entry when one exists. |
 | `memory/wiki/` | Lasting knowledge needed only for relevant tasks: project constraints, decisions and their rationale, and domain details. |

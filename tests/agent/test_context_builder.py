@@ -80,13 +80,13 @@ class TestLoadBootstrapFiles:
         (multi_dir / "SOUL.md").write_text("Soul.", encoding="utf-8")
         multi = _builder(multi_dir)._load_bootstrap_files()
         assert "## AGENTS.md" in multi
-        assert "## SOUL.md" in multi
+        assert "## SOUL.md" not in multi
         assert "Rules." in multi
-        assert "Soul." in multi
+        assert "Soul." not in multi
 
         # All bootstrap files
         all_dir = _subdir(tmp_path, "all")
-        bootstrap_files = ("AGENTS.md", "SOUL.md", "USER.md")
+        bootstrap_files = ("AGENTS.md", "USER.md")
         for name in bootstrap_files:
             (all_dir / name).write_text(f"Content of {name}", encoding="utf-8")
         all_result = _builder(all_dir)._load_bootstrap_files()
@@ -156,7 +156,7 @@ class TestLoadBootstrapFiles:
         unmodified = ContextBuilder(unmodified_dir)._load_bootstrap_files()
         assert "## AGENTS.md" not in unmodified
         assert "## USER.md" not in unmodified
-        assert "## SOUL.md" in unmodified
+        assert "## SOUL.md" not in unmodified
 
         custom_dir = _subdir(tmp_path, "custom")
         sync_workspace_templates(custom_dir, silent=True)
@@ -252,16 +252,36 @@ class TestBuildSystemPrompt:
         assert "## AGENTS.md" not in prompt
         assert "[Archived Context Summary]" not in prompt
 
-        default_identity = builder._get_identity()
+        default_identity = builder._get_harness()
         assert "`memory/wiki/index.md` in the agent workspace" in default_identity
         assert "Custom skills: skills/{skill-name}/SKILL.md" in default_identity
 
         agent_home = _subdir(tmp_path, "agent-home")
         project = _subdir(tmp_path, "project")
-        project_identity = ContextBuilder(agent_home)._get_identity(workspace=project)
+        project_identity = ContextBuilder(agent_home)._get_harness(workspace=project)
         assert f"agent workspace is at: {agent_home.resolve()}" in project_identity
         assert "`memory/wiki/index.md` in the agent workspace" in project_identity
         assert f"Custom skills: {agent_home.resolve()}/skills/" in project_identity
+
+    def test_persona_opens_system_prompt_with_harness_after(self, tmp_path):
+        soul_dir = _subdir(tmp_path, "persona")
+        (soul_dir / "SOUL.md").write_text("You are Bruce Banner, a calm research partner.", encoding="utf-8")
+        prompt = _builder(soul_dir).build_system_prompt()
+        assert prompt.startswith("You are Bruce Banner, a calm research partner.")
+        assert "## SOUL.md" not in prompt
+        assert "# Harness" in prompt
+        assert prompt.index("Bruce Banner") < prompt.index("# Harness")
+
+    def test_missing_soul_falls_back_to_bundled_persona(self, tmp_path):
+        prompt = _builder(_subdir(tmp_path, "no-soul")).build_system_prompt()
+        assert "I am nanobot" in prompt.split("\n\n---\n\n")[0]
+        assert prompt.startswith("# Soul")
+
+    def test_blank_soul_falls_back_to_bundled_persona(self, tmp_path):
+        blank_dir = _subdir(tmp_path, "blank-soul")
+        (blank_dir / "SOUL.md").write_text("\n", encoding="utf-8")
+        prompt = _builder(blank_dir).build_system_prompt()
+        assert prompt.startswith("# Soul")
 
     def test_bootstrap_session_summary_and_section_separators(self, tmp_path):
         # Empty/sentinel summaries produce identical prompt without archived context

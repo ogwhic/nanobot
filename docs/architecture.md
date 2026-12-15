@@ -198,7 +198,7 @@ SQLite schema upgrades preserve the stored model and display histories.
 | SQLite conversation state | `<config-dir>/sessions/<workspace-id>/sessions.sqlite3` |
 | Long-term memory | `<workspace>/memory/MEMORY.md` |
 | Consolidation source history | `<workspace>/memory/history.jsonl` |
-| Bootstrap identity files | `<workspace>/SOUL.md`, `<workspace>/USER.md`, templates under `nanobot/templates/` |
+| Persona and profile files | `<workspace>/SOUL.md` (persona, opens the system prompt), `<workspace>/USER.md`, templates under `nanobot/templates/` |
 
 Dream execution lives in `nanobot/agent/dream.py` (using `MemoryStore` helpers in `nanobot/agent/memory.py`) and is scheduled by the runtime when enabled.
 
