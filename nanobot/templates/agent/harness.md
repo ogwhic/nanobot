@@ -1,3 +1,7 @@
+# Harness
+
+What you are running in and where you are. This describes your environment, not who you are.
+
 ## Runtime
 {{ runtime }}
 {{ platform_policy }}

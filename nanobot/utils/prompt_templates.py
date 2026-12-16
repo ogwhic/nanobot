@@ -1,6 +1,6 @@
 """Load and render agent system prompt templates (Jinja2) under nanobot/templates/.
 
-Agent prompts live in ``templates/agent/`` (pass names like ``agent/identity.md``).
+Agent prompts live in ``templates/agent/`` (pass names like ``agent/harness.md``).
 Shared copy lives under ``agent/_snippets/`` and is included via
 ``{% include 'agent/_snippets/....md' %}``.
 """
@@ -28,7 +28,7 @@ def _environment() -> Environment:
 
 
 def render_template(name: str, *, strip: bool = False, track_source: bool = False, **kwargs: Any) -> str:
-    """Render ``name`` (e.g. ``agent/identity.md``, ``agent/platform_policy.md``) under ``templates/``.
+    """Render ``name`` (e.g. ``agent/harness.md``, ``agent/platform_policy.md``) under ``templates/``.
 
     Use ``strip=True`` for single-line user-facing strings when the file ends
     with a trailing newline you do not want preserved.

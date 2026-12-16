@@ -109,9 +109,15 @@ class ContextBuilder:
         has_cron: bool = True,
         mcp_servers: tuple[MCPServerInfo, ...] = (),
     ) -> str:
-        """Build the system prompt from identity, bootstrap files, memory, and skills."""
+        """Build the system prompt from persona, harness, bootstrap files, memory, and skills."""
         root = workspace or self.skills.project_workspace
-        parts = [self._get_identity(channel=channel, workspace=root, include_memory=include_memory)]
+        parts: list[str] = []
+
+        persona = self._load_persona()
+        if persona:
+            parts.append(persona)
+
+        parts.append(self._get_harness(channel=channel, workspace=root, include_memory=include_memory))
 
         bootstrap = self._load_bootstrap_files(root, include_memory=include_memory)
         if bootstrap:
@@ -157,7 +163,30 @@ class ContextBuilder:
 
         return "\n\n---\n\n".join(parts)
 
-    def _get_identity(
+    def _load_persona(self) -> str:
+        """Load the agent persona from SOUL.md, falling back to the bundled default.
+
+        SOUL.md is the primary identity of the agent: who it is and how it
+        speaks. Its content opens the system prompt verbatim, with no wrapper
+        language. A missing, empty, or deleted file falls back to the bundled
+        default persona.
+        """
+        file_path = self.memory.soul_file
+        content = ""
+        if file_path.is_file():
+            content = file_path.read_text(encoding="utf-8")
+            if self._is_template_content(content, "legacy/SOUL.md"):
+                content = load_bundled_template("SOUL.md") or content
+            if not content.strip():
+                record_source(file_path, "", loaded=False)
+                content = ""
+            else:
+                record_source(file_path, content)
+        if content.strip():
+            return content
+        return (load_bundled_template("SOUL.md") or "").rstrip()
+
+    def _get_harness(
         self, channel: str | None = None, workspace: Path | None = None, *, include_memory: bool = True,
     ) -> str:
         root = workspace or self.workspace
@@ -167,7 +196,7 @@ class ContextBuilder:
         runtime = f"{'macOS' if system == 'Darwin' else system} {platform.machine()}, Python {platform.python_version()}"
 
         return render_template(
-            "agent/identity.md",
+            "agent/harness.md",
             track_source=True,
             workspace_path=workspace_path,
             agent_workspace_path=agent_workspace_path,
@@ -192,17 +221,12 @@ class ContextBuilder:
         parts: list[str] = []
         sources = [("AGENTS.md", workspace or self.workspace)]
         if include_memory:
-            sources.extend([("SOUL.md", self.workspace), ("USER.md", self.workspace)])
+            sources.append(("USER.md", self.workspace))
 
         for filename, root in sources:
             file_path = root / filename
             if file_path.exists():
                 content = file_path.read_text(encoding="utf-8")
-                if filename == "SOUL.md" and self._is_template_content(
-                    content,
-                    "legacy/SOUL.md",
-                ):
-                    content = load_bundled_template("SOUL.md") or content
                 if not content.strip():
                     record_source(file_path, "", loaded=False)
                     continue
